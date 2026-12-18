@@ -7130,6 +7130,7 @@ function icontent_make_toolbar($page, $icontent) {
     $duplicate = false;
     $addquestion = false;
     $delete = false;
+    $translate = false;
     $context = context_module::instance($page->cmid);
     // Check if editing exists for $USER.
     if (property_exists($USER, 'editing')) {
@@ -7230,6 +7231,19 @@ function icontent_make_toolbar($page, $icontent) {
                     'data-placement' => 'top',
                 ]
             );
+            // Translate current page with AI.
+            if (empty($page->submissionid) && \mod_icontent\local\page_translator::is_available($context)) {
+                $translate = html_writer::link(
+                    new moodle_url('translate.php', ['id' => $page->cmid, 'pageid' => $page->id]),
+                    '<i class="fa fa-language fa-lg"></i>',
+                    [
+                        'title' => s(get_string('translatepage', 'mod_icontent')),
+                        'class' => 'icon icon-translatepage',
+                        'data-toggle' => 'tooltip',
+                        'data-placement' => 'top',
+                    ]
+                );
+            }
         }
     }
     if (
@@ -7283,7 +7297,7 @@ function icontent_make_toolbar($page, $icontent) {
     // Make toolbar.
     $toolbar = html_writer::tag(
         'div',
-        $highcontrast . $comments . $displayed . $addquestion . $update . $new . $duplicate . $delete,
+        $highcontrast . $comments . $displayed . $addquestion . $update . $new . $duplicate . $translate . $delete,
         [
             'class' => 'toolbarpage ',
         ]

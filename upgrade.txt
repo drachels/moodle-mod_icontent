@@ -35,7 +35,6 @@ Upgrade.txt working notes:
 20240825 iContent_1302 - Need to update the two functions regarding scale_used
     and Scale_used_anywhere.
 20240827 iContent_1309 - Need to implement viewaftertimeclose capability.
-20260313 iContent_1440 - Need to implement running code prechecks before a release.
 20260623 iContent_1508 - Feature Request - It would be nice to include Content Page documentation
     as an included activity.
 20260623 iContent_1509 - Feature Request - It would be nice if the question_matrix was an editable page.
@@ -45,7 +44,8 @@ Upgrade.txt working notes:
 20260715 iContent_1518 - Feature Request - Can SEB be used with Content pages that have questions? 
 20260809 iContent_1528 - Feature Request - Investigate adding audio interface capability to
     pages and questions.
-20260829 iContent_1533 - Feature Request - Need to create Group mode visibility.
+20260829  iContent_1533 - Feature Request - Group visibility for teacher-created pages
+    and branches.
 
 
 
@@ -73,6 +73,11 @@ Upgrade.txt working notes:
         Current manual testing confirms page views and question answers appear in
         the Recent activity block. Related fix recorded under iContent_1322r in 2.0.3;
         moved this ticket from Deferred to 4.0.0 to record the current verification.
+20260313 iContent_1440 - Need to implement running code prechecks before a release.
+    2026111900 - Run Moodle Code Checker across the complete mod/icontent tree; fix
+        reported license headers, line lengths, test docblocks and closure comments.
+    2026111901 - Run Moodle PHPDoc Checker across the complete mod/icontent tree.
+        Both release prechecks pass with no remaining errors or warnings.
 20260317 iContent_1446bt - Follow-up: keep question points consistent with the bank version.
     2026110700 - Questions whose page maximum was copied from the bank default now
         follow the latest ready/draft version's default; distinct maxima remain overrides.
@@ -149,6 +154,14 @@ Upgrade.txt working notes:
         renderer.php as a compatibility wrapper for legacy callers and theme subclasses.
     2026103130 - Preserve renderer methods and AMD initialization; verify Moodle renderer
         discovery, legacy compatibility and JavaScript requirements with 3 tests and 10 assertions.
+20260829 iContent_1534bt - Feature Request - Need non-teacher page edit and creation mode for
+    individuals and groups.
+    2026111900 - Add a page-set assignment setting that lets students create and submit
+        separate individual or group sets of Content Pages.
+    2026111901 - Keep individual drafts private, share group drafts with eligible group
+        members and restrict editing while a submission is submitted or graded.
+    2026111902 - Support submission, public viewing, teacher grading and individual
+        or group deadline extensions for the new page-set assignments.
 20260901 iContent_1539bt - Feature Request - Import Presentations with each slide
     being a new page.
     2026090401 Might refer to this plugin https://marketplace.moodle.com/plugins/4084 that imports
@@ -176,8 +189,7 @@ Upgrade.txt working notes:
         disclosure controls. Initially only the current page's branch is open; AJAX page
         navigation opens the destination branch. Add Expand all / Collapse all controls.
         This only folds navigation; page visibility, ordering and teacher actions are unchanged.
-20261031 iContent_1575bt - iContent - Feature Request - Add the capability to make Content Page
-    Branches into an assignment.
+20261031 iContent_1575bt - iContent - Feature Request - Branch routing or grading as an assignment.
     2026103100 Added standalone individual/group page-set assignments with due dates, final
         submission, teacher grading, and optional visibility to course participants.
     2026103105 - Keep teacher reference pages shared and student/group page sets isolated across
@@ -281,7 +293,38 @@ Upgrade.txt working notes:
         Keep media-only covers visible. Three focused tests pass with 21 assertions;
         related tests pass their assertions with existing TOC DOM-parser warnings.
         Live Generico/PoodLL rendering and interaction still require browser verification.
-
+20261212 iContent_1595bt - Feature Request - Investigate tool for auto translation of content
+    per page/activity.
+    2026121201 - Added Translate pages with AI (translate.php, classes/form/page_translate.php,
+        classes/local/page_translator.php). Uses the site's Moodle AI provider (generate_text)
+        to translate one page or all teacher pages into a chosen language, placed above or
+        below the original with an optional <hr>. Translations are wrapped in
+        div.icontent-translation with a lang attribute; pages already translated into that
+        language by the tool are skipped. Hand-made translations are not detected.
+        Lists, links, images and @@PLUGINFILE@@ URLs are kept; submission pages are excluded.
+        Live run on the dev site returned clean HTML from gemma4:e4b via Ollama.
+    2026121202 - Added a required Form of address choice on every run, with no default.
+        Labels follow the chosen language (tú/usted, du/Sie, tu/vous, etc.) and reset
+        when the language changes; Not applicable lets the AI decide.
+    2026121203 - Added optional Also translate the page title (default off). The title is
+        translated in a separate request and combined as "Translation / Original" in the
+        same order as the content, limited to 255 characters. A failed title request leaves
+        the page unchanged.
+    2026121204 - The page toolbar icon, the More > Translate pages with AI link and
+        translate.php only appear or work when the site has an enabled, configured AI
+        provider with Generate text enabled and AI is allowed in the course (Moodle 4.5+).
+        Sites without a provider see no translation option. page_translator_test.php
+        passes 7 tests with 37 assertions; changed PHP files pass phpcs.
+20261218 iContent_1597 - iContent - Followup to fix for HotQuestion_1596.
+    20261218 Fixed: after HotQuestion_1596 (HotQuestion issue #131) was fixed, the
+        user Outline report (/report/outline/user.php?mode=outline) stopped at
+        the iContent activity with "Invalid get_string() identifier: 'grade' or
+        component 'moodle'". Core deprecated the 'grade' string in favour of
+        'gradenoun', and Moodle 5.3 has removed it. icontent_user_outline() now
+        uses get_string('gradenoun'), which exists in every supported Moodle
+        version (requires 4.0+). This was the only use of the old string in
+        iContent. Verified the Outline report now loads without errors.
+    Files: lib.php.
 
 
 === 3.0.1 === (Build: 2026100300)

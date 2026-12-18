@@ -275,7 +275,7 @@ function icontent_user_outline($course, $user, $mod, $icontent) {
         $return->info = get_string("no") . " " . get_string("attempts", "icontent");
     } else {
         $grade = reset($grades->items[0]->grades);
-        $return->info = get_string("grade") . ': ' . $grade->str_long_grade;
+        $return->info = get_string("gradenoun") . ': ' . $grade->str_long_grade;
 
         // The datesubmitted == time created. The dategraded == time modified or time overridden.
         // If grade was last modified by the user themselves use date graded. Otherwise use date submitted.
@@ -1105,6 +1105,12 @@ function icontent_extend_settings_navigation(settings_navigation $settingsnav, $
     if (has_any_capability(['mod/icontent:edit', 'mod/icontent:manage'], $PAGE->cm->context)) {
         $url = new moodle_url('/mod/icontent/view.php', ['id' => $PAGE->cm->id]);
         $icontentnode->add(get_string('preview', 'mod_icontent'), $url);
+    }
+    if (\mod_icontent\local\page_translator::is_available($PAGE->cm->context)) {
+        $icontentnode->add(
+            get_string('translatepages', 'mod_icontent'),
+            new moodle_url('/mod/icontent/translate.php', ['id' => $PAGE->cm->id])
+        );
     }
     // Check capabilities for students.
     if (has_capability('mod/icontent:viewnotes', $PAGE->cm->context) && $icontent->shownotesarea) {
