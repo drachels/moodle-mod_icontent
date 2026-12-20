@@ -525,7 +525,14 @@ function xmldb_icontent_upgrade($oldversion) {
             $dbman->add_field($table, $field);
         }
         $field = new xmldb_field(
-            'minimumscorenextpageid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'minimumscore'
+            'minimumscorenextpageid',
+            XMLDB_TYPE_INTEGER,
+            '10',
+            null,
+            XMLDB_NOTNULL,
+            null,
+            '0',
+            'minimumscore'
         );
         if (!$dbman->field_exists($table, $field)) {
             $dbman->add_field($table, $field);
