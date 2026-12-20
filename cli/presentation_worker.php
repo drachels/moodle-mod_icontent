@@ -60,17 +60,17 @@ if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
     throw new RuntimeException('Another presentation worker already owns this workspace.');
 }
 $heartbeat = $base . '/worker.ready';
-register_shutdown_function(static function() use ($heartbeat): void {
+register_shutdown_function(static function () use ($heartbeat): void {
     if (is_file($heartbeat)) {
         unlink($heartbeat);
     }
 });
 if (function_exists('pcntl_async_signals')) {
     pcntl_async_signals(true);
-    pcntl_signal(SIGTERM, static function(): void {
+    pcntl_signal(SIGTERM, static function (): void {
         exit;
     });
-    pcntl_signal(SIGINT, static function(): void {
+    pcntl_signal(SIGINT, static function (): void {
         exit;
     });
 }
@@ -83,8 +83,10 @@ if (function_exists('pcntl_async_signals')) {
  */
 function icontent_worker_convert(string $directory, array $options): void {
     $entries = array_diff(scandir($directory), ['.', '..', 'request.json']);
-    if (count($entries) !== 1 || is_link($directory . '/request.json') ||
-        filesize($directory . '/request.json') > 1024) {
+    if (
+        count($entries) !== 1 || is_link($directory . '/request.json') ||
+        filesize($directory . '/request.json') > 1024
+    ) {
         throw new RuntimeException('Invalid presentation job contents.');
     }
     $request = json_decode(file_get_contents($directory . '/request.json'), true, 8, JSON_THROW_ON_ERROR);
@@ -116,14 +118,23 @@ function icontent_worker_convert(string $directory, array $options): void {
         }
     }
     array_push(
-        $command, $options['office'], '-env:UserInstallation=file:///work/profile',
-        '--headless', '--nologo', '--nodefault', '--nofirststartwizard',
-        '--convert-to', 'odp:impress8', '--outdir', '/work/output', '/work/presentation.' . $extension
+        $command,
+        $options['office'],
+        '-env:UserInstallation=file:///work/profile',
+        '--headless',
+        '--nologo',
+        '--nodefault',
+        '--nofirststartwizard',
+        '--convert-to',
+        'odp:impress8',
+        '--outdir',
+        '/work/output',
+        '/work/presentation.' . $extension
     );
     $process = new Process($command);
     $process->setTimeout(120);
     $diagnostics = '';
-    $process->start(static function(string $type, string $buffer) use (&$diagnostics, $process): void {
+    $process->start(static function (string $type, string $buffer) use (&$diagnostics, $process): void {
         $diagnostics = substr($diagnostics . $buffer, -8192);
         $process->clearOutput();
         $process->clearErrorOutput();
@@ -163,8 +174,10 @@ while (true) {
             $result = ['success' => false, 'detail' => $detail];
         }
         if (is_dir($directory)) {
-            if (file_put_contents($directory . '/result.tmp', json_encode($result, JSON_THROW_ON_ERROR)) === false ||
-                !rename($directory . '/result.tmp', $directory . '/result.json')) {
+            if (
+                file_put_contents($directory . '/result.tmp', json_encode($result, JSON_THROW_ON_ERROR)) === false ||
+                !rename($directory . '/result.tmp', $directory . '/result.json')
+            ) {
                 throw new RuntimeException('Cannot publish the presentation conversion result.');
             }
         }
