@@ -524,8 +524,12 @@ class provider implements
                 $options->feedback = $options->generalfeedback = $options->rightanswer =
                     $usage->timecompleted ? \question_display_options::VISIBLE : \question_display_options::HIDDEN;
                 \core_question\privacy\provider::export_question_usage(
-                    (int)$userid, $context, ['Mobile questions', (int)$usage->pageid],
-                    (int)$usage->qubaid, $options, true
+                    (int)$userid,
+                    $context,
+                    ['Mobile questions', (int)$usage->pageid],
+                    (int)$usage->qubaid,
+                    $options,
+                    true
                 );
             }
             foreach ($submissions as $submission) {
