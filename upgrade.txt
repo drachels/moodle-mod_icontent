@@ -315,7 +315,7 @@ Upgrade.txt working notes:
         provider with Generate text enabled and AI is allowed in the course (Moodle 4.5+).
         Sites without a provider see no translation option. page_translator_test.php
         passes 7 tests with 37 assertions; changed PHP files pass phpcs.
-20261218 iContent_1597 - iContent - Followup to fix for HotQuestion_1596.
+20261218 iContent_1597bt - iContent - Followup to fix for HotQuestion_1596.
     20261218 Fixed: after HotQuestion_1596 (HotQuestion issue #131) was fixed, the
         user Outline report (/report/outline/user.php?mode=outline) stopped at
         the iContent activity with "Invalid get_string() identifier: 'grade' or
@@ -324,7 +324,13 @@ Upgrade.txt working notes:
         uses get_string('gradenoun'), which exists in every supported Moodle
         version (requires 4.0+). This was the only use of the old string in
         iContent. Verified the Outline report now loads without errors.
-    Files: lib.php.
+        Files: lib.php.
+    20261218 Release prep: ran phpcs (moodle standard) and local_moodlecheck on the
+        whole plugin. phpcbf auto-fixed 404 layout-only violations in 30 files
+        (multi-line function call/declaration formatting, control structure
+        spacing, implements ordering, and 62 out-of-order strings in
+        lang/en/icontent.php). phpcs and moodlecheck now report no problems and
+        all iContent PHPUnit test files pass.
 
 
 === 3.0.1 === (Build: 2026100300)
