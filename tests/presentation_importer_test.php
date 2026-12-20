@@ -88,15 +88,18 @@ final class presentation_importer_test extends \advanced_testcase {
         $this->assertTrue($zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE));
         $zip->addFromString('mimetype', 'application/vnd.oasis.opendocument.presentation');
         $zip->setCompressionName('mimetype', \ZipArchive::CM_STORE);
-        $zip->addFromString('META-INF/manifest.xml',
+        $zip->addFromString(
+            'META-INF/manifest.xml',
             '<?xml version="1.0"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"' .
             ' manifest:version="1.2">' .
             '<manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.presentation"/>' .
             '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>' .
             '<manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>' .
             '<manifest:file-entry manifest:full-path="Pictures/test.png" manifest:media-type="image/png"/>' .
-            '</manifest:manifest>');
-        $zip->addFromString('styles.xml',
+            '</manifest:manifest>'
+        );
+        $zip->addFromString(
+            'styles.xml',
             '<?xml version="1.0"?><office:document-styles office:version="1.2" ' .
             'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" ' .
             'xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" ' .
@@ -105,8 +108,10 @@ final class presentation_importer_test extends \advanced_testcase {
             '<style:page-layout-properties fo:page-width="28cm" fo:page-height="21cm" style:print-orientation="landscape"/>' .
             '</style:page-layout></office:automatic-styles><office:master-styles>' .
             '<style:master-page style:name="Default" style:page-layout-name="pm1"/>' .
-            '</office:master-styles></office:document-styles>');
-        $zip->addFromString('content.xml',
+            '</office:master-styles></office:document-styles>'
+        );
+        $zip->addFromString(
+            'content.xml',
             '<?xml version="1.0"?><office:document-content office:version="1.2" ' .
             'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" ' .
             'xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" ' .
@@ -129,7 +134,8 @@ final class presentation_importer_test extends \advanced_testcase {
             '</draw:page><draw:page draw:name="Second slide" draw:master-page-name="Default">' .
             '<draw:frame svg:x="1cm" svg:y="1cm" svg:width="15cm" svg:height="5cm"><draw:text-box>' .
             '<text:p>Second editable text</text:p></draw:text-box></draw:frame>' .
-            '</draw:page></office:presentation></office:body></office:document-content>');
+            '</draw:page></office:presentation></office:body></office:document-content>'
+        );
         $image = imagecreatetruecolor(2, 2);
         ob_start();
         imagepng($image);
@@ -190,7 +196,9 @@ final class presentation_importer_test extends \advanced_testcase {
         $this->assertCount(100, presentation_importer::read_slides($path));
         $zip->open($path);
         $zip->addFromString('content.xml', str_replace(
-            '</office:presentation>', '<draw:page draw:name="Excess"/></office:presentation>', $xml
+            '</office:presentation>',
+            '<draw:page draw:name="Excess"/></office:presentation>',
+            $xml
         ));
         $zip->close();
         $this->expectException(\moodle_exception::class);
@@ -256,14 +264,17 @@ final class presentation_importer_test extends \advanced_testcase {
         $this->assertSame(range(1, 4), array_map(static fn($page) => (int)$page->pagenum, $pages));
         $this->assertSame($first['firstid'], (int)$pages[0]->id);
         $this->assertEquals($references, $DB->get_records(
-            'icontent_pages', ['icontentid' => $icontent->id, 'submissionid' => 0]
+            'icontent_pages',
+            ['icontentid' => $icontent->id, 'submissionid' => 0]
         ));
-        foreach ([
+        foreach (
+            [
             [$outsider, (int)$submission->id, assignment::STATUS_DRAFT],
             [$two, 0, assignment::STATUS_DRAFT],
             [$two, (int)$submission->id, assignment::STATUS_SUBMITTED],
             [$two, (int)$submission->id, assignment::STATUS_GRADED],
-        ] as [$user, $target, $status]) {
+            ] as [$user, $target, $status]
+        ) {
             $DB->set_field('icontent_submissions', 'status', $status, ['id' => $submission->id]);
             $this->setUser($user);
             try {
@@ -362,8 +373,10 @@ final class presentation_importer_test extends \advanced_testcase {
         $context = \context_module::instance($cm->id);
         $directory = make_request_directory();
         $original = $this->create_deck($directory);
-        foreach (['odp' => null, 'pptx' => 'Impress MS PowerPoint 2007 XML', 'ppt' => 'MS PowerPoint 97',
-            'sxi' => null] as $extension => $filter) {
+        foreach (
+            ['odp' => null, 'pptx' => 'Impress MS PowerPoint 2007 XML', 'ppt' => 'MS PowerPoint 97',
+            'sxi' => null] as $extension => $filter
+        ) {
             $path = $original;
             if ($extension === 'sxi') {
                 $path = $directory . '/fixture.sxi';
@@ -423,7 +436,12 @@ final class presentation_importer_test extends \advanced_testcase {
             $this->assertStringContainsString('First editable text', $pages[count($pages) - 2]->pageicontent, $extension);
             $this->assertStringContainsString('Second editable text', $pages[count($pages) - 1]->pageicontent, $extension);
             $files = get_file_storage()->get_area_files(
-                $context->id, 'mod_icontent', 'page', $result['firstid'], 'id', false
+                $context->id,
+                'mod_icontent',
+                'page',
+                $result['firstid'],
+                'id',
+                false
             );
             $this->assertNotEmpty($files, $extension);
         }
