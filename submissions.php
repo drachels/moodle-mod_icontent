@@ -81,8 +81,10 @@ foreach ($submissions as $submission) {
         if (!assignment::can_view_submission($submission, $icontent, $cm, $context, (int)$USER->id)) {
             continue;
         }
-    } else if (groups_get_activity_groupmode($cm) === SEPARATEGROUPS &&
-        !has_capability('moodle/site:accessallgroups', $context)) {
+    } else if (
+        groups_get_activity_groupmode($cm) === SEPARATEGROUPS &&
+        !has_capability('moodle/site:accessallgroups', $context)
+    ) {
         $allowedgroups = groups_get_activity_allowed_groups($cm);
         if ($submission->groupid && !isset($allowedgroups[(int)$submission->groupid])) {
             continue;
