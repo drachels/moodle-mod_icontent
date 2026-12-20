@@ -121,8 +121,10 @@ class mobile_notes {
                 throw new \invalid_parameter_exception('Invalid notes tab.');
             }
             $note->tab = $tab;
-            foreach (['private' => 'checkboxprivatenotes', 'featured' => 'checkboxfeaturednotes',
-                    'doubttutor' => 'checkboxdoubttutornotes'] as $field => $capability) {
+            foreach (
+                ['private' => 'checkboxprivatenotes', 'featured' => 'checkboxfeaturednotes',
+                    'doubttutor' => 'checkboxdoubttutornotes'] as $field => $capability
+            ) {
                 $note->$field = empty($payload[$field]) ? 0 : 1;
                 if ($note->$field) {
                     require_capability('mod/icontent:' . $capability, $context);
