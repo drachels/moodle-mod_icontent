@@ -948,11 +948,13 @@ function icontent_pluginfile($course, $cm, $context, $filearea, $args, $forcedow
         case 'bgpage':
             $pageid = (int) array_shift($args);
             $itemid = $pageid;
-            if (!$page = $DB->get_record('icontent_pages', [
+            if (
+                !$page = $DB->get_record('icontent_pages', [
                 'id' => $pageid,
                 'cmid' => $cm->id,
                 'icontentid' => $cm->instance,
-            ])) {
+                ])
+            ) {
                 return false;
             }
             if (!empty($page->submissionid)) {
@@ -1030,9 +1032,17 @@ function mod_icontent_question_pluginfile(
 ) {
     global $DB;
     if ($DB->record_exists('icontent_mobile_usages', ['qubaid' => $qubaid])) {
-        if (!\mod_icontent\local\mobile_questions::can_access_file(
-            (int)$qubaid, (int)$slot, (int)$context->id, $component, $filearea, $args, (bool)$forcedownload
-        )) {
+        if (
+            !\mod_icontent\local\mobile_questions::can_access_file(
+                (int)$qubaid,
+                (int)$slot,
+                (int)$context->id,
+                $component,
+                $filearea,
+                $args,
+                (bool)$forcedownload
+            )
+        ) {
             send_file_not_found();
         }
     } else {
@@ -1754,14 +1764,16 @@ function icontent_ajax_saveattempt($formdata, stdClass $cm, $icontent) {
                 (int)$currentpage->submissionid
             );
             if (!empty($routednextpage->pagenum)) {
-                if (!has_any_capability(
-                    ['mod/icontent:edit', 'mod/icontent:manage', 'mod/icontent:grade'],
-                    context_module::instance((int)$cm->id)
-                ) && !\mod_icontent\local\assignment::can_navigate_to_page(
-                    $currentpage,
-                    $routednextpage,
-                    (int)$USER->id
-                )) {
+                if (
+                    !has_any_capability(
+                        ['mod/icontent:edit', 'mod/icontent:manage', 'mod/icontent:grade'],
+                        context_module::instance((int)$cm->id)
+                    ) && !\mod_icontent\local\assignment::can_navigate_to_page(
+                        $currentpage,
+                        $routednextpage,
+                        (int)$USER->id
+                    )
+                ) {
                     $summary->pagegradingrequired = get_string('pagegradingrequired', 'mod_icontent');
                 } else {
                     $summary->routednextpageid = (int)$routednextpageid;
