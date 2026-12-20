@@ -43,13 +43,15 @@ $submission = \mod_icontent\local\assignment::get_submission((int)$icontent->id,
 if (!$submission) {
     throw new invalid_parameter_exception('Invalid submission');
 }
-if (!\mod_icontent\local\assignment::can_view_submission(
-    $submission,
-    $icontent,
-    $cm,
-    $context,
-    (int)$USER->id
-)) {
+if (
+    !\mod_icontent\local\assignment::can_view_submission(
+        $submission,
+        $icontent,
+        $cm,
+        $context,
+        (int)$USER->id
+    )
+) {
     throw new required_capability_exception($context, 'mod/icontent:grade', 'nopermissions', '');
 }
 if ($submission->status === \mod_icontent\local\assignment::STATUS_DRAFT) {
