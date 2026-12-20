@@ -226,8 +226,10 @@ function icontent_question_engine_phase1_bootstrap_usage($objpage, $questions): 
                 $marksagree = true;
                 foreach ($existingquba->get_slots() as $slot) {
                     $questionid = (int)$existingquba->get_question($slot)->id;
-                    if (!isset($expectedmarks[$questionid]) ||
-                            abs($existingquba->get_question_max_mark($slot) - $expectedmarks[$questionid]) > 0.00001) {
+                    if (
+                        !isset($expectedmarks[$questionid]) ||
+                            abs($existingquba->get_question_max_mark($slot) - $expectedmarks[$questionid]) > 0.00001
+                    ) {
                         $marksagree = false;
                         break;
                     }
@@ -472,7 +474,7 @@ function icontent_qengine_make_review_html_readonly(string $html): string {
 
     $html = (string)preg_replace_callback(
         '~<(input|textarea|select|button)\b([^>]*)>~i',
-        static function(array $matches): string {
+        static function (array $matches): string {
             $tag = strtolower((string)$matches[1]);
             $attrs = (string)$matches[2];
 
@@ -688,8 +690,10 @@ function icontent_get_pagequestion_maxmark(stdClass $question): float {
 
     $maxmark = (float)$question->maxmark;
     $defaultmark = (float)$question->defaultmark;
-    if (($maxmark <= 0 || abs($maxmark - $defaultmark) < 0.00001) &&
-            in_array($question->qtype, icontent_question_engine_phase1_supported_qtypes(), true)) {
+    if (
+        ($maxmark <= 0 || abs($maxmark - $defaultmark) < 0.00001) &&
+            in_array($question->qtype, icontent_question_engine_phase1_supported_qtypes(), true)
+    ) {
         $latestid = icontent_get_latest_question_version_id((int)$question->qid);
         $defaultmark = (float)$DB->get_field('question', 'defaultmark', ['id' => $latestid], MUST_EXIST);
         $maxmark = $defaultmark;
@@ -929,7 +933,11 @@ function icontent_add_fake_block($pages, $page, $icontent, $cm, $edit) {
     global $OUTPUT, $PAGE, $USER;
     $firstpage = reset($pages);
     $submissionedit = $firstpage && \mod_icontent\local\assignment::can_edit_page(
-        $firstpage, $icontent, $cm, context_module::instance($cm->id), (int)$USER->id
+        $firstpage,
+        $icontent,
+        $cm,
+        context_module::instance($cm->id),
+        (int)$USER->id
     );
     if (!icontent_should_show_toc_menu($icontent, $cm, $edit) && !$submissionedit) {
         return;
@@ -1745,8 +1753,10 @@ function icontent_move_page(int $pageid, bool $up, stdClass $icontent, stdClass 
     if (!\mod_icontent\local\assignment::can_view_page($page, $icontent, $cm, $context, (int)$USER->id)) {
         throw new required_capability_exception($context, 'mod/icontent:view', 'nopermissions', '');
     }
-    if (!has_capability('mod/icontent:edit', $context) &&
-        !\mod_icontent\local\assignment::can_edit_page($page, $icontent, $cm, $context, (int)$USER->id)) {
+    if (
+        !has_capability('mod/icontent:edit', $context) &&
+        !\mod_icontent\local\assignment::can_edit_page($page, $icontent, $cm, $context, (int)$USER->id)
+    ) {
         throw new required_capability_exception($context, 'mod/icontent:edit', 'nopermissions', '');
     }
     $transaction = $DB->start_delegated_transaction();
@@ -1803,7 +1813,10 @@ function icontent_duplicate_page($icontentid, $cmid, $sourcepageid, context_modu
     $transaction = $DB->start_delegated_transaction();
 
     $newposition = icontent_reserve_page_position(
-        (int)$icontentid, (int)$cmid, (int)$sourcepage->submissionid, (int)$sourcepage->pagenum
+        (int)$icontentid,
+        (int)$cmid,
+        (int)$sourcepage->submissionid,
+        (int)$sourcepage->pagenum
     );
 
     $newpage = clone $sourcepage;
@@ -2635,7 +2648,10 @@ function icontent_set_grade_item(stdClass $icontent, $cmid, $userid) {
                 continue;
             }
             $membersummary = \mod_icontent\local\assignment::get_page_score_summary(
-                $icontent, $cm, (int)$memberid, $summary->submission
+                $icontent,
+                $cm,
+                (int)$memberid,
+                $summary->submission
             );
             if ($membersummary->grade === null) {
                 continue;
@@ -2655,9 +2671,17 @@ function icontent_set_grade_item(stdClass $icontent, $cmid, $userid) {
             }
             $grades[$memberid] = ['userid' => $memberid, 'rawgrade' => $membersummary->grade];
         }
-        if ($grades && grade_update(
-            'mod/icontent', $icontent->course, 'mod', 'icontent', $icontent->id, 0, $grades
-        ) !== GRADE_UPDATE_OK) {
+        if (
+            $grades && grade_update(
+                'mod/icontent',
+                $icontent->course,
+                'mod',
+                'icontent',
+                $icontent->id,
+                0,
+                $grades
+            ) !== GRADE_UPDATE_OK
+        ) {
             throw new moodle_exception('gradeupdatefailed', 'icontent');
         }
         $transaction->allow_commit();
@@ -2736,9 +2760,11 @@ function icontent_count_questions_of_questionbank($coursecontext) {
  */
 function icontent_count_attempts_users($cmid, $groupid = 0) {
     global $DB;
-    if ($DB->get_field('icontent', 'assignmentmode', [
+    if (
+        $DB->get_field('icontent', 'assignmentmode', [
         'id' => get_coursemodule_from_id('icontent', $cmid, 0, false, MUST_EXIST)->instance,
-    ])) {
+        ])
+    ) {
         return count(icontent_get_attempts_users($cmid, 'ASC', 0, 0, $groupid));
     }
 
@@ -3033,8 +3059,10 @@ function icontent_get_attempts_users($cmid, $sort, $page = 0, $perpage = ICONTEN
             $results[$user->id] = $user;
         }
         return $perpage ? array_slice(
-            $results, max(0, (int)$page) * min((int)$perpage, ICONTENT_MAX_PER_PAGE),
-            min((int)$perpage, ICONTENT_MAX_PER_PAGE), true
+            $results,
+            max(0, (int)$page) * min((int)$perpage, ICONTENT_MAX_PER_PAGE),
+            min((int)$perpage, ICONTENT_MAX_PER_PAGE),
+            true
         ) : $results;
     }
     $sortparams = 'u.lastname ' . $sort;
@@ -4027,7 +4055,7 @@ function icontent_extract_answer_tokens_for_feedback(string $answertext): array 
         $tokens = [];
     }
 
-    $tokens = array_filter(array_map('trim', $tokens), static function($token): bool {
+    $tokens = array_filter(array_map('trim', $tokens), static function ($token): bool {
         return $token !== '';
     });
 
@@ -4036,7 +4064,7 @@ function icontent_extract_answer_tokens_for_feedback(string $answertext): array 
     }
 
     $normalized = array_map('icontent_normalize_answer_feedback_token', $tokens);
-    $normalized = array_values(array_unique(array_filter($normalized, static function($token): bool {
+    $normalized = array_values(array_unique(array_filter($normalized, static function ($token): bool {
         return $token !== '';
     })));
 
