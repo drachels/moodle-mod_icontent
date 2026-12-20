@@ -49,7 +49,7 @@ if ($id) {
 require_sesskey();
 $context = context_module::instance($cm->id);
 require_login($course, true, $cm);
-$requirepageaccess = static function(int $pageid) use ($DB, $cm, $icontent, $context, $USER): \stdClass {
+$requirepageaccess = static function (int $pageid) use ($DB, $cm, $icontent, $context, $USER): \stdClass {
     $page = $DB->get_record('icontent_pages', [
         'id' => $pageid,
         'cmid' => $cm->id,
@@ -88,18 +88,22 @@ switch ($action) {
                     throw new required_capability_exception($context, 'mod/icontent:view', 'nopermissions', '');
                 }
                 $submissionid = (int)$sourcepage->submissionid;
-            } else if (has_capability('mod/icontent:submit', $context) &&
-                !has_any_capability(['mod/icontent:edit', 'mod/icontent:manage', 'mod/icontent:grade'], $context)) {
+            } else if (
+                has_capability('mod/icontent:submit', $context) &&
+                !has_any_capability(['mod/icontent:edit', 'mod/icontent:manage', 'mod/icontent:grade'], $context)
+            ) {
                 $requestsubmissionid = optional_param('submissionid', 0, PARAM_INT);
                 if ($requestsubmissionid) {
                     $requestedsubmission = assignment::get_submission((int)$icontent->id, $requestsubmissionid);
-                    if (!$requestedsubmission || !assignment::can_view_submission(
-                        $requestedsubmission,
-                        $icontent,
-                        $cm,
-                        $context,
-                        (int)$USER->id
-                    )) {
+                    if (
+                        !$requestedsubmission || !assignment::can_view_submission(
+                            $requestedsubmission,
+                            $icontent,
+                            $cm,
+                            $context,
+                            (int)$USER->id
+                        )
+                    ) {
                         throw new required_capability_exception($context, 'mod/icontent:view', 'nopermissions', '');
                     }
                     $submissionid = (int)$requestedsubmission->id;
@@ -115,9 +119,11 @@ switch ($action) {
             'icontentid' => $icontent->id,
             'submissionid' => $submissionid,
         ], '*', IGNORE_MISSING) : false;
-        if ($sourcepage && $targetpage &&
+        if (
+            $sourcepage && $targetpage &&
                 !has_any_capability(['mod/icontent:edit', 'mod/icontent:manage', 'mod/icontent:grade'], $context) &&
-                !assignment::can_navigate_to_page($sourcepage, $targetpage, (int)$USER->id)) {
+                !assignment::can_navigate_to_page($sourcepage, $targetpage, (int)$USER->id)
+        ) {
             $return = (object)['error' => get_string('pagegradingrequired', 'mod_icontent')];
         } else {
             $return = icontent_ajax_getpage($pagenum, $icontent, $context, $sourcepageid, $submissionid);
