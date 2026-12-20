@@ -415,16 +415,20 @@ final class mobile_test extends \advanced_testcase {
         global $DB;
 
         [, $icontent, $cm, $one] = $this->create_activity();
-        foreach (['multichoice', 'truefalse', 'shortanswer', 'numerical', 'match', 'multianswer',
-                'calculated', 'calculatedmulti', 'ddwtos'] as $index => $type) {
+        foreach (
+            ['multichoice', 'truefalse', 'shortanswer', 'numerical', 'match', 'multianswer',
+                'calculated', 'calculatedmulti', 'ddwtos'] as $index => $type
+        ) {
             $pageid = $this->create_page($icontent, $cm, ['pagenum' => $index + 1]);
             $question = $this->add_question($cm, $pageid, $type);
             if (str_starts_with($type, 'calculated')) {
                 foreach ($DB->get_records('question_datasets', ['question' => $question->id]) as $dataset) {
                     $DB->set_field('question_dataset_definitions', 'itemcount', 1, ['id' => $dataset->datasetdefinition]);
-                    if (!$DB->record_exists('question_dataset_items', [
+                    if (
+                        !$DB->record_exists('question_dataset_items', [
                         'definition' => $dataset->datasetdefinition, 'itemnumber' => 1,
-                    ])) {
+                        ])
+                    ) {
                         $DB->insert_record('question_dataset_items', (object)[
                             'definition' => $dataset->datasetdefinition, 'itemnumber' => 1, 'value' => 3,
                         ]);
@@ -461,8 +465,10 @@ final class mobile_test extends \advanced_testcase {
         $otherpageid = $this->create_page($icontent, $cm, ['pagenum' => 2]);
         $question = $this->add_question($cm, $pageid);
         $other = $this->add_question($cm, $otherpageid);
-        foreach ([[$pageid, $question->id, $one->id], [$pageid, $question->id, $two->id],
-                [$otherpageid, $other->id, $one->id]] as [$id, $qid, $userid]) {
+        foreach (
+            [[$pageid, $question->id, $one->id], [$pageid, $question->id, $two->id],
+                [$otherpageid, $other->id, $one->id]] as [$id, $qid, $userid]
+        ) {
             $mappingid = $DB->get_field('icontent_pages_questions', 'id', ['pageid' => $id]);
             $DB->insert_record('icontent_question_attempts', (object)[
                 'pagesquestionsid' => $mappingid, 'questionid' => $qid,
@@ -524,8 +530,10 @@ final class mobile_test extends \advanced_testcase {
         $review = mobile::mobile_view($args);
         $questions = json_decode($review['otherdata']['questions'], true, 512, JSON_THROW_ON_ERROR);
         $this->assertEquals(3.0, $questions[0]['maxmark']);
-        $this->assertEquals($usageid,
-            $DB->get_field('icontent_mobile_usages', 'qubaid', ['pageid' => $pageid, 'userid' => $one->id]));
+        $this->assertEquals(
+            $usageid,
+            $DB->get_field('icontent_mobile_usages', 'qubaid', ['pageid' => $pageid, 'userid' => $one->id])
+        );
     }
 
     /**
@@ -566,9 +574,15 @@ final class mobile_test extends \advanced_testcase {
         $quba = \question_engine::load_questions_usage_by_activity($usageid);
         $question = $quba->get_question(1);
         $path = [$question->id, 'image.png'];
-        $access = static function(string $area) use ($usageid, $question, $path): bool {
+        $access = static function (string $area) use ($usageid, $question, $path): bool {
             return \mod_icontent\local\mobile_questions::can_access_file(
-                $usageid, 1, (int)$question->contextid, 'question', $area, $path, false
+                $usageid,
+                1,
+                (int)$question->contextid,
+                'question',
+                $area,
+                $path,
+                false
             );
         };
         $this->assertTrue($access('questiontext'));
@@ -640,7 +654,8 @@ final class mobile_test extends \advanced_testcase {
         $otherpageid = $this->create_page($other, $othercm);
         $this->add_question($othercm, $otherpageid);
         \mod_icontent\local\mobile_questions::prepare(
-            $DB->get_record('icontent_pages', ['id' => $otherpageid], '*', MUST_EXIST), (int)$USER->id
+            $DB->get_record('icontent_pages', ['id' => $otherpageid], '*', MUST_EXIST),
+            (int)$USER->id
         );
         $otherusageid = $DB->get_field('icontent_mobile_usages', 'qubaid', ['pageid' => $otherpageid]);
         $this->assertTrue(\icontent_reset_instance($icontent->id));
@@ -826,5 +841,4 @@ final class mobile_test extends \advanced_testcase {
         mobile::mobile_view(['cmid' => $cm->id]);
         $this->assertSame(COMPLETION_COMPLETE, (int)$completion->get_data($cm, false, $one->id)->completionstate);
     }
-
 }
