@@ -35,8 +35,10 @@ require_login($course, false, $cm);
 $context = context_module::instance($cm->id);
 require_capability('mod/icontent:grade', $context);
 $submission = assignment::get_submission((int)$icontent->id, $submissionid);
-if (empty($icontent->assignmentmode) || !$submission ||
-    !assignment::can_view_submission($submission, $icontent, $cm, $context, (int)$USER->id)) {
+if (
+    empty($icontent->assignmentmode) || !$submission ||
+    !assignment::can_view_submission($submission, $icontent, $cm, $context, (int)$USER->id)
+) {
     throw new required_capability_exception($context, 'mod/icontent:grade', 'nopermissions', '');
 }
 $owner = $submission->groupid
@@ -62,7 +64,12 @@ if ($form->is_cancelled()) {
 } else if ($data = $form->get_data()) {
     require_sesskey();
     assignment::manage_submission(
-        $submissionid, $icontent, $cm, $context, (int)$data->extensionduedate, !empty($data->reopen)
+        $submissionid,
+        $icontent,
+        $cm,
+        $context,
+        (int)$data->extensionduedate,
+        !empty($data->reopen)
     );
     redirect($returnurl, get_string('submissionmanagementsaved', 'icontent'));
 }
