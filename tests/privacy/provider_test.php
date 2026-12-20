@@ -375,8 +375,10 @@ final class provider_test extends provider_testcase {
         $DB->delete_records('icontent_pages_displayed', ['cmid' => $cm->id]);
         $saved = \question_engine::load_questions_usage_by_activity($usage->qubaid)->get_question_attempt(1);
         $this->assertSame('Private draft answer', $saved->get_last_qt_var('answer'));
-        $this->assertContains((int)$context->id,
-            array_map('intval', provider::get_contexts_for_userid($student->id)->get_contextids()));
+        $this->assertContains(
+            (int)$context->id,
+            array_map('intval', provider::get_contexts_for_userid($student->id)->get_contextids())
+        );
         $this->export_context_data_for_user((int)$student->id, $context, 'mod_icontent');
         $exported = \core_privacy\local\request\writer::with_context($context)->get_data([
             'Mobile questions', $pageid, get_string('questions', 'core_question'), 1,
