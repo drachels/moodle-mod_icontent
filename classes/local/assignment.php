@@ -140,8 +140,10 @@ class assignment {
         if (!$submission || !self::can_view_submission($submission, $icontent, $cm, $context, (int)$USER->id)) {
             throw new \required_capability_exception($context, 'mod/icontent:grade', 'nopermissions', '');
         }
-        if ($extensionduedate < 0 || ($extensionduedate > 0 &&
-            (empty($icontent->duedate) || $extensionduedate <= (int)$icontent->duedate))) {
+        if (
+            $extensionduedate < 0 || ($extensionduedate > 0 &&
+            (empty($icontent->duedate) || $extensionduedate <= (int)$icontent->duedate))
+        ) {
             throw new \invalid_parameter_exception('An extension must be later than the activity due date');
         }
         if ($reopen && $submission->status === self::STATUS_DRAFT) {
@@ -924,8 +926,10 @@ class assignment {
         }
 
         $nextpagenum = (int)icontent_get_next_pagenum($sourcepage);
-        if ((int)$targetpage->pagenum <= (int)$sourcepage->pagenum &&
-                (int)$targetpage->pagenum !== $nextpagenum) {
+        if (
+            (int)$targetpage->pagenum <= (int)$sourcepage->pagenum &&
+                (int)$targetpage->pagenum !== $nextpagenum
+        ) {
             $isminimumscoreroute = $DB->record_exists_select(
                 'icontent_pages_questions',
                 'pageid = ? AND cmid = ? AND minimumscore > 0 AND minimumscorenextpageid = ?',
