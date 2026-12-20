@@ -90,8 +90,12 @@ class page_rubric_grade extends \moodleform {
             unset($mform->_rules[$elementname]);
             $mform->addElement('hidden', $instanceidname, $review['gradinginstance']->get_id());
             $mform->setType($instanceidname, PARAM_INT);
-            $mform->addElement('textarea', $feedbackname, get_string('feedback', 'icontent'),
-                'wrap="virtual" rows="4" cols="50"');
+            $mform->addElement(
+                'textarea',
+                $feedbackname,
+                get_string('feedback', 'icontent'),
+                'wrap="virtual" rows="4" cols="50"'
+            );
             $mform->setType($feedbackname, PARAM_TEXT);
             $mform->setDefault($feedbackname, (string)($review['feedback'] ?? ''));
         }
