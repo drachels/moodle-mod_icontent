@@ -36,7 +36,7 @@ use core_grades\local\gradeitem\itemnumber_mapping;
  * @copyright 2026 AL Rachels <drachels@drachels.com>
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class gradeitems implements itemnumber_mapping, advancedgrading_mapping {
+class gradeitems implements advancedgrading_mapping, itemnumber_mapping {
     /**
      * Return the grade item used for a submitted page set.
      *
