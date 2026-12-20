@@ -64,10 +64,12 @@ final class page_edit_form_test extends \advanced_testcase {
         [, $customdata] = $this->create_form_data();
         $form = new page_edit(null, $customdata);
         $html = $form->render();
-        foreach ([
+        foreach (
+            [
             'title', 'branchparentpageid', 'prevmode', 'prevpageid', 'nextmode', 'nextpageid',
             'layout', 'bgimage_filemanager', 'attemptsallowed', 'transitioneffect',
-        ] as $field) {
+            ] as $field
+        ) {
             $this->assertStringContainsString('name="' . $field . '"', $html);
         }
         $this->assertStringContainsString('pageicontent_editor', $html);
