@@ -449,11 +449,13 @@ class page_edit extends \moodleform {
         global $DB;
 
         $errors = parent::validation($data, $files);
-        if (!empty($data['userubric']) && (
+        if (
+            !empty($data['userubric']) && (
             !is_numeric($data['rubricmaxmark'] ?? null) ||
             !is_finite((float)$data['rubricmaxmark']) ||
             (float)$data['rubricmaxmark'] <= 0
-        )) {
+            )
+        ) {
             $errors['rubricmaxmark'] = get_string('rubricmaxmarkinvalid', 'icontent');
         }
         $branchparentpageid = (int)($data['branchparentpageid'] ?? 0);
