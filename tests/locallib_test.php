@@ -769,9 +769,14 @@ final class locallib_test extends \advanced_testcase {
             'maxmark' => 10,
         ]);
         $this->assertTrue(\icontent_update_questionpage_routes(
-            $sourceid, (int)$module->cmid,
-            [999999 => $otherid], [999999 => $otherid], [999999 => $otherid], [999999 => $otherid],
-            [999999 => 70], [999999 => $destinationid]
+            $sourceid,
+            (int)$module->cmid,
+            [999999 => $otherid],
+            [999999 => $otherid],
+            [999999 => $otherid],
+            [999999 => $otherid],
+            [999999 => 70],
+            [999999 => $destinationid]
         ));
         $source = $DB->get_record('icontent_pages', ['id' => $sourceid], '*', MUST_EXIST);
         $target = $DB->get_record('icontent_pages', ['id' => $destinationid], '*', MUST_EXIST);
@@ -779,14 +784,16 @@ final class locallib_test extends \advanced_testcase {
         $this->assertFalse(\mod_icontent\local\assignment::page_grade_is_complete($source, (int)$student->id));
         $this->assertSame(0, \icontent_get_question_routed_next_pageid($source));
 
-        foreach ([
+        foreach (
+            [
             [6.9, 'incorrect', false],
             [7, 'incorrect', true],
             [6, 'incorrect', false],
             [10, ICONTENT_QTYPE_ESSAY_STATUS_TOEVALUATE, false],
             [10, ICONTENT_QTYPE_ESSAY_STATUS_VALUED, true],
             [-1, 'incorrect', false],
-        ] as [$mark, $status, $meetsminimum]) {
+            ] as [$mark, $status, $meetsminimum]
+        ) {
             $DB->insert_record('icontent_question_attempts', (object)[
                 'pagesquestionsid' => $mappingid,
                 'questionid' => 999999,
@@ -805,7 +812,14 @@ final class locallib_test extends \advanced_testcase {
         }
 
         $this->assertTrue(\icontent_update_questionpage_routes(
-            $sourceid, (int)$module->cmid, [], [999999 => $otherid], [], [], [999999 => 0], [999999 => 0]
+            $sourceid,
+            (int)$module->cmid,
+            [],
+            [999999 => $otherid],
+            [],
+            [],
+            [999999 => 0],
+            [999999 => 0]
         ));
         $this->assertTrue(\mod_icontent\local\assignment::can_navigate_to_page($source, $target, (int)$student->id));
         $this->assertSame($otherid, \icontent_get_question_routed_next_pageid($source));
@@ -834,7 +848,9 @@ final class locallib_test extends \advanced_testcase {
             'fraction' => $response->fraction * 10, 'rightanswer' => $response->rightanswer,
         ]));
         $response = \icontent_get_infoanswer_by_questionid(
-            999999, ICONTENT_QTYPE_MULTICHOICE, array_merge(array_slice($answers, 0, 7), [$answers[10]])
+            999999,
+            ICONTENT_QTYPE_MULTICHOICE,
+            array_merge(array_slice($answers, 0, 7), [$answers[10]])
         );
         $this->assertEqualsWithDelta(0.6, $response->fraction, 0.0000001);
         $this->assertFalse(\mod_icontent\local\assignment::question_meets_minimum_score($mapping, (object)[
@@ -904,7 +920,14 @@ final class locallib_test extends \advanced_testcase {
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('invalidminimumscore', 'icontent'));
         \icontent_update_questionpage_routes(
-            $sourceid, (int)$module->cmid, [], [], [], [], [999999 => $score], [999999 => $targetids[$target]]
+            $sourceid,
+            (int)$module->cmid,
+            [],
+            [],
+            [],
+            [],
+            [999999 => $score],
+            [999999 => $targetids[$target]]
         );
     }
 
