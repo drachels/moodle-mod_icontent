@@ -54,7 +54,14 @@ $pagerubricsavedcount = 0;
 // Build the single rubric form for the participant's page reviews.
 $buildpagerubricform = function (
     array $excludedids = []
-) use ($pagerubricreviews, $context, $icontent, $cm, $user, $status): array {
+) use (
+    $pagerubricreviews,
+    $context,
+    $icontent,
+    $cm,
+    $user,
+    $status
+): array {
     global $USER;
 
     $formreviews = [];
@@ -106,7 +113,13 @@ $savepagerubrics = function (
     array $reviewids,
     $data,
     array $formreviews
-) use ($pagerubricreviews, $context, $icontent, $cm, $user): void {
+) use (
+    $pagerubricreviews,
+    $context,
+    $icontent,
+    $cm,
+    $user
+): void {
     global $DB, $USER;
 
     $data = (array)$data;
