@@ -135,19 +135,41 @@ final class assignment_test extends \advanced_testcase {
         ]);
         $this->setAdminUser();
         $grades = assignment::build_member_grades(
-            [(int)$one->id, (int)$two->id], '80', [$two->id => '25.5'], 100, false, 2
+            [(int)$one->id, (int)$two->id],
+            '80',
+            [$two->id => '25.5'],
+            100,
+            false,
+            2
         );
         $this->assertSame(GRADE_UPDATE_OK, grade_update(
-            'mod/icontent', $course->id, 'mod', 'icontent', $module->id, 0, $grades
+            'mod/icontent',
+            $course->id,
+            'mod',
+            'icontent',
+            $module->id,
+            0,
+            $grades
         ));
         $item = \grade_item::fetch(['itemmodule' => 'icontent', 'iteminstance' => $module->id, 'itemnumber' => 0]);
         $this->assertEquals(80, $DB->get_field('grade_grades', 'rawgrade', ['itemid' => $item->id, 'userid' => $one->id]));
         $this->assertEquals(25.5, $DB->get_field('grade_grades', 'rawgrade', ['itemid' => $item->id, 'userid' => $two->id]));
         $grades = assignment::build_member_grades(
-            [(int)$one->id, (int)$two->id], '90', [$two->id => '25.5'], 100, false, 2
+            [(int)$one->id, (int)$two->id],
+            '90',
+            [$two->id => '25.5'],
+            100,
+            false,
+            2
         );
         $this->assertSame(GRADE_UPDATE_OK, grade_update(
-            'mod/icontent', $course->id, 'mod', 'icontent', $module->id, 0, $grades
+            'mod/icontent',
+            $course->id,
+            'mod',
+            'icontent',
+            $module->id,
+            0,
+            $grades
         ));
         $this->assertEquals(25.5, $DB->get_field('grade_grades', 'rawgrade', ['itemid' => $item->id, 'userid' => $two->id]));
         $gradeinfo = grade_get_grades($course->id, 'mod', 'icontent', $module->id, (int)$two->id);
@@ -222,14 +244,30 @@ final class assignment_test extends \advanced_testcase {
             $this->assertTrue(assignment::can_view_submission($submission, $icontent, $cm, $context, (int)$outsider->id));
             $this->setAdminUser();
             $grades = assignment::build_member_grades(
-                [(int)$student->id, (int)$peer->id], '80', [$peer->id => '30'], 100, false, 2
+                [(int)$student->id, (int)$peer->id],
+                '80',
+                [$peer->id => '30'],
+                100,
+                false,
+                2
             );
             $this->assertSame(GRADE_UPDATE_OK, grade_update(
-                'mod/icontent', $course->id, 'mod', 'icontent', $module->id, 0, $grades
+                'mod/icontent',
+                $course->id,
+                'mod',
+                'icontent',
+                $module->id,
+                0,
+                $grades
             ));
             $item = \grade_item::fetch(['itemmodule' => 'icontent', 'iteminstance' => $module->id, 'itemnumber' => 0]);
             $updated = assignment::manage_submission(
-                (int)$submission->id, $icontent, $cm, $context, (int)$icontent->duedate + 1000, true
+                (int)$submission->id,
+                $icontent,
+                $cm,
+                $context,
+                (int)$icontent->duedate + 1000,
+                true
             );
             $this->assertSame(assignment::STATUS_DRAFT, $updated->status);
             $this->assertSame(0, $updated->timesubmitted);
@@ -649,8 +687,10 @@ final class assignment_test extends \advanced_testcase {
         $this->assertStringContainsString('Page rubric score: 6.00 out of 10.00', $html);
         $this->assertStringContainsString('Page-score subtotal: 10.00 out of 15.00', $html);
         $this->setAdminUser();
-        $this->assertStringContainsString('Page rubric score: 6.00 out of 10.00',
-            assignment::render_page_results($page, $icontent, $context));
+        $this->assertStringContainsString(
+            'Page rubric score: 6.00 out of 10.00',
+            assignment::render_page_results($page, $icontent, $context)
+        );
         $this->setUser($outsider);
         $this->assertSame('', assignment::render_page_results($page, $icontent, $context));
 
