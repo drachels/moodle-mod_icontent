@@ -43,7 +43,10 @@ $returnurl = new moodle_url('/mod/icontent/view.php', ['id' => $cm->id, 'submiss
 $form = new \mod_icontent\form\presentation_import(null, [
     'id' => $cm->id, 'submissionid' => $submissionid,
     'maxbytes' => get_user_max_upload_file_size(
-        $context, $CFG->maxbytes, $course->maxbytes, presentation_importer::MAX_FILE_SIZE
+        $context,
+        $CFG->maxbytes,
+        $course->maxbytes,
+        presentation_importer::MAX_FILE_SIZE
     ),
 ]);
 if ($form->is_cancelled()) {
@@ -52,7 +55,12 @@ if ($form->is_cancelled()) {
     require_sesskey();
     $draftcontext = context_user::instance($USER->id);
     $files = get_file_storage()->get_area_files(
-        $draftcontext->id, 'user', 'draft', (int)$data->presentationfile, 'id', false
+        $draftcontext->id,
+        'user',
+        'draft',
+        (int)$data->presentationfile,
+        'id',
+        false
     );
     if (count($files) !== 1) {
         throw new moodle_exception('presentationinvalid', 'icontent');
