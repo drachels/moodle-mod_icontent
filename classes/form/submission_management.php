@@ -38,11 +38,19 @@ class submission_management extends \moodleform {
             $mform->setType($name, PARAM_INT);
         }
         $mform->addElement('static', 'owner', get_string('fullname'), $this->_customdata['owner']);
-        $mform->addElement('static', 'currentdeadline', get_string('duedate', 'icontent'),
-            $this->_customdata['duedate'] ? userdate($this->_customdata['duedate']) : get_string('none'));
+        $mform->addElement(
+            'static',
+            'currentdeadline',
+            get_string('duedate', 'icontent'),
+            $this->_customdata['duedate'] ? userdate($this->_customdata['duedate']) : get_string('none')
+        );
         if ($this->_customdata['duedate']) {
-            $mform->addElement('date_time_selector', 'extensionduedate', get_string('extensionduedate', 'icontent'),
-                ['optional' => true]);
+            $mform->addElement(
+                'date_time_selector',
+                'extensionduedate',
+                get_string('extensionduedate', 'icontent'),
+                ['optional' => true]
+            );
             $mform->addHelpButton('extensionduedate', 'extensionduedate', 'icontent');
         } else {
             $mform->addElement('hidden', 'extensionduedate', 0);
