@@ -49,8 +49,10 @@ class mobile_questions {
             $qid = \icontent_get_latest_question_version_id((int)$mapping->qid);
             $question = \question_bank::load_question($qid);
             $type = $question->get_type_name();
-            if (!in_array($type, self::supported_types(), true) ||
-                    ($type === 'essay' && ($question->attachments || $question->responseformat === 'editorfilepicker'))) {
+            if (
+                !in_array($type, self::supported_types(), true) ||
+                    ($type === 'essay' && ($question->attachments || $question->responseformat === 'editorfilepicker'))
+            ) {
                 $unsupported[] = $type;
                 continue;
             }
@@ -68,8 +70,10 @@ class mobile_questions {
                     break;
                 }
                 [$mapping, $question] = $definitions[$source['qpid']];
-                if ((int)$quba->get_question($slot)->id !== (int)$question->id ||
-                        abs($quba->get_question_max_mark($slot) - $mapping->maxmark) > 0.00001) {
+                if (
+                    (int)$quba->get_question($slot)->id !== (int)$question->id ||
+                        abs($quba->get_question_max_mark($slot) - $mapping->maxmark) > 0.00001
+                ) {
                     $matches = false;
                     break;
                 }
@@ -161,7 +165,13 @@ class mobile_questions {
      * @return bool Whether this file is accessible.
      */
     public static function can_access_file(
-        int $usageid, int $slot, int $filecontextid, string $component, string $filearea, array $args, bool $forcedownload
+        int $usageid,
+        int $slot,
+        int $filecontextid,
+        string $component,
+        string $filearea,
+        array $args,
+        bool $forcedownload
     ): bool {
         global $DB, $USER, $CFG;
         require_once($CFG->dirroot . '/mod/icontent/locallib.php');
@@ -175,8 +185,10 @@ class mobile_questions {
         require_capability('mod/icontent:view', $context);
         $icontent = $DB->get_record('icontent', ['id' => $cm->instance], '*', MUST_EXIST);
         $page = $DB->get_record('icontent_pages', ['id' => $usage->pageid, 'cmid' => $cm->id], '*', MUST_EXIST);
-        if (!icontent_info::icontent_available($icontent) ||
-                ($page->hidden && !has_capability('mod/icontent:edit', $context))) {
+        if (
+            !icontent_info::icontent_available($icontent) ||
+                ($page->hidden && !has_capability('mod/icontent:edit', $context))
+        ) {
             return false;
         }
         if ($page->submissionid) {
@@ -189,8 +201,14 @@ class mobile_questions {
         if (!in_array($slot, $quba->get_slots(), true) || (int)$quba->get_question($slot)->contextid !== $filecontextid) {
             return false;
         }
-        return $quba->check_file_access($slot, self::display_options(!empty($usage->timecompleted)),
-            $component, $filearea, $args, $forcedownload);
+        return $quba->check_file_access(
+            $slot,
+            self::display_options(!empty($usage->timecompleted)),
+            $component,
+            $filearea,
+            $args,
+            $forcedownload
+        );
     }
 
     /**
@@ -204,8 +222,10 @@ class mobile_questions {
      */
     private static function process(\stdClass $page, int $userid, array $payload, bool $finish): array {
         [$quba, $record, $unsupported] = self::prepare($page, $userid);
-        if ((int)($payload['usageid'] ?? 0) !== (int)$record->qubaid || $record->timecompleted ||
-                \icontent_get_attempt_summary_by_page($page->id, $page->cmid)) {
+        if (
+            (int)($payload['usageid'] ?? 0) !== (int)$record->qubaid || $record->timecompleted ||
+                \icontent_get_attempt_summary_by_page($page->id, $page->cmid)
+        ) {
             throw new \invalid_parameter_exception('This question attempt is no longer available for submission.');
         }
         if (($finish && $unsupported) || !$quba->get_slots() || !is_array($payload['answers'] ?? null)) {
@@ -299,7 +319,9 @@ class mobile_questions {
         $DB->set_field('icontent_mobile_usages', 'timecompleted', $now, ['id' => $record->id]);
         \icontent_set_grade_item($icontent, $page->cmid, $userid);
         \mod_icontent\event\question_attempt_created::create_from_question_attempt(
-            $icontent, \context_module::instance($page->cmid), $page->id
+            $icontent,
+            \context_module::instance($page->cmid),
+            $page->id
         )->trigger();
         $transaction->allow_commit();
     }
