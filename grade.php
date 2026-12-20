@@ -141,7 +141,9 @@ if ($attemptsusers) {
         $evaluate->finalgrade = $usermaxfraction > 0 ? ($attemptuser->sumfraction * $icontent->grade) / $usermaxfraction : 0;
         $strevaluate = get_string('strtoevaluate', 'mod_icontent', $evaluate);
         [$rubricscore, $activitygrade] = \mod_icontent\local\assignment::get_report_score_columns(
-            $icontent, $cm, (int)$attemptuser->id
+            $icontent,
+            $cm,
+            (int)$attemptuser->id
         );
         // Set data.
         $table->data[] = [
