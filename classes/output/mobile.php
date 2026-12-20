@@ -42,15 +42,19 @@ class mobile {
         $submissionid = clean_param($args['submissionid'] ?? 0, PARAM_INT);
         $pageid = clean_param($args['pageid'] ?? 0, PARAM_INT);
         $action = $args['action'] ?? '';
-        if (!in_array(
-            $action,
-            ['', 'save', 'submit', 'retry', 'addnote', 'editnote', 'replynote', 'deletenote', 'likenote'],
-            true
-        )) {
+        if (
+            !in_array(
+                $action,
+                ['', 'save', 'submit', 'retry', 'addnote', 'editnote', 'replynote', 'deletenote', 'likenote'],
+                true
+            )
+        ) {
             throw new \invalid_parameter_exception('Invalid mobile action.');
         }
-        if ($cmid <= 0 || $submissionid < 0 || $pageid < 0 ||
-            (isset($args['userid']) && (int)$args['userid'] !== (int)$USER->id)) {
+        if (
+            $cmid <= 0 || $submissionid < 0 || $pageid < 0 ||
+            (isset($args['userid']) && (int)$args['userid'] !== (int)$USER->id)
+        ) {
             throw new \invalid_parameter_exception('Invalid mobile reader arguments.');
         }
         $cm = get_coursemodule_from_id('icontent', $cmid, 0, false, MUST_EXIST);
@@ -65,8 +69,10 @@ class mobile {
         $submission = null;
         if ($submissionid) {
             $submission = assignment::get_submission((int)$icontent->id, $submissionid);
-            if (empty($icontent->assignmentmode) || !$submission ||
-                !assignment::can_view_submission($submission, $icontent, $cm, $context, (int)$USER->id)) {
+            if (
+                empty($icontent->assignmentmode) || !$submission ||
+                !assignment::can_view_submission($submission, $icontent, $cm, $context, (int)$USER->id)
+            ) {
                 throw new \required_capability_exception($context, 'mod/icontent:view', 'nopermissions', '');
             }
         }
@@ -117,7 +123,8 @@ class mobile {
                     throw new \moodle_exception('pagegradingrequired', 'icontent');
                 }
                 $lock = \core\lock\lock_config::get_lock_factory('mod_icontent')->get_lock(
-                    'mobile:' . $cm->id . ':' . $selected->id . ':' . $USER->id, 10
+                    'mobile:' . $cm->id . ':' . $selected->id . ':' . $USER->id,
+                    10
                 );
                 if (!$lock) {
                     throw new \moodle_exception('locktimeout');
@@ -133,13 +140,19 @@ class mobile {
                         mobile_questions::submit($selected, $icontent, (int)$USER->id, $payload);
                     } else if ($action === 'retry') {
                         if (!\icontent_user_can_remove_attempts_answers_for_tryagain($selected->id, $cm->id)) {
-                            throw new \required_capability_exception($context, 'mod/icontent:answerquestionstryagain',
-                                'nopermissions', '');
+                            throw new \required_capability_exception(
+                                $context,
+                                'mod/icontent:answerquestionstryagain',
+                                'nopermissions',
+                                ''
+                            );
                         }
                         mobile_questions::delete(['pageid' => $selected->id, 'userid' => $USER->id]);
-                        foreach ($DB->get_records('icontent_pages_questions', [
+                        foreach (
+                            $DB->get_records('icontent_pages_questions', [
                             'pageid' => $selected->id, 'cmid' => $cm->id,
-                        ], '', 'id') as $mapping) {
+                            ], '', 'id') as $mapping
+                        ) {
                             $DB->delete_records('icontent_question_attempts', [
                                 'userid' => $USER->id, 'cmid' => $cm->id, 'pagesquestionsid' => $mapping->id,
                             ]);
@@ -201,8 +214,10 @@ class mobile {
                 $data['interactionnotice'] = get_string('mobileinteractionnotice', 'icontent');
                 $data['questionsbrowserlabel'] = get_string('mobileopenquestions', 'icontent');
                 $data['notesbrowserlabel'] = get_string('mobileopennotes', 'icontent');
-                foreach (['save', 'cancel', 'note', 'doubt', 'reply', 'edit', 'delete', 'like', 'unlike',
-                        'private', 'featured', 'submit', 'tryagain'] as $label) {
+                foreach (
+                    ['save', 'cancel', 'note', 'doubt', 'reply', 'edit', 'delete', 'like', 'unlike',
+                        'private', 'featured', 'submit', 'tryagain'] as $label
+                ) {
                     $data[$label . 'label'] = get_string('mobilenative' . $label, 'icontent');
                 }
                 $data['unsupportednotice'] = get_string('mobilenativeunsupported', 'icontent');
@@ -226,8 +241,12 @@ class mobile {
                 $notesurl->set_anchor('idnotesarea');
                 $data['notesurl'] = $notesurl->out(false);
                 $text = file_rewrite_pluginfile_urls(
-                    $selected->pageicontent, 'webservice/pluginfile.php',
-                    $context->id, 'mod_icontent', 'page', $selected->id
+                    $selected->pageicontent,
+                    'webservice/pluginfile.php',
+                    $context->id,
+                    'mod_icontent',
+                    'page',
+                    $selected->id
                 );
                 $text = \icontent_replace_dynamic_page_placeholders($text, $context);
                 $content = format_text($text, $selected->pageicontentformat, [
@@ -245,8 +264,10 @@ class mobile {
             if (!empty($icontent->assignmentmode)) {
                 $data['hasreferences'] = $submissionid !== 0;
                 $own = assignment::get_current_submission($icontent, $cm, (int)$USER->id, false);
-                if ($own && (int)$own->id !== $submissionid &&
-                    assignment::can_view_submission($own, $icontent, $cm, $context, (int)$USER->id)) {
+                if (
+                    $own && (int)$own->id !== $submissionid &&
+                    assignment::can_view_submission($own, $icontent, $cm, $context, (int)$USER->id)
+                ) {
                     $data['ownsubmissionid'] = $own->id;
                 }
             }
@@ -281,5 +302,4 @@ class mobile {
             'javascript' => file_get_contents($CFG->dirroot . '/mod/icontent/mobileapp/mobile.js'),
         ];
     }
-
 }
