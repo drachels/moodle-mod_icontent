@@ -70,14 +70,23 @@ class presentation_importer {
      * @param int $submissionid Target page set.
      */
     public static function require_access(
-        \stdClass $icontent, \stdClass $cm, \context_module $context, int $submissionid
+        \stdClass $icontent,
+        \stdClass $cm,
+        \context_module $context,
+        int $submissionid
     ): void {
         global $USER;
         if ($submissionid === 0) {
             require_capability('mod/icontent:edit', $context);
-        } else if (!assignment::can_edit_page(
-            (object)['submissionid' => $submissionid], $icontent, $cm, $context, (int)$USER->id
-        )) {
+        } else if (
+            !assignment::can_edit_page(
+                (object)['submissionid' => $submissionid],
+                $icontent,
+                $cm,
+                $context,
+                (int)$USER->id
+            )
+        ) {
             throw new \required_capability_exception($context, 'mod/icontent:submit', 'nopermissions', '');
         }
     }
@@ -114,8 +123,10 @@ class presentation_importer {
      */
     private static function request_conversion(string $source, string $directory): string {
         $request = json_encode(['extension' => strtolower(pathinfo($source, PATHINFO_EXTENSION))], JSON_THROW_ON_ERROR);
-        if (file_put_contents($directory . '/request.tmp', $request) === false ||
-            !rename($directory . '/request.tmp', $directory . '/request.json')) {
+        if (
+            file_put_contents($directory . '/request.tmp', $request) === false ||
+            !rename($directory . '/request.tmp', $directory . '/request.json')
+        ) {
             throw new \moodle_exception('presentationconversionfailed', 'icontent');
         }
         $deadline = microtime(true) + 150;
@@ -127,7 +138,11 @@ class presentation_importer {
                 $converted = $directory . '/output/presentation.odp';
                 if (empty($result['success']) || !is_file($converted) || filesize($converted) > self::MAX_FILE_SIZE) {
                     throw new \moodle_exception(
-                        'presentationconversionfailed', 'icontent', '', null, $result['detail'] ?? 'Missing converted file.'
+                        'presentationconversionfailed',
+                        'icontent',
+                        '',
+                        null,
+                        $result['detail'] ?? 'Missing converted file.'
                     );
                 }
                 return $converted;
@@ -231,8 +246,10 @@ class presentation_importer {
             $total = 0;
             for ($index = 0; $index < $zip->numFiles; $index++) {
                 $stat = $zip->statIndex($index);
-                if ($stat === false || $stat['size'] > self::MAX_PART_SIZE ||
-                    ($total += $stat['size']) > self::MAX_EXPANDED_SIZE) {
+                if (
+                    $stat === false || $stat['size'] > self::MAX_PART_SIZE ||
+                    ($total += $stat['size']) > self::MAX_EXPANDED_SIZE
+                ) {
                     throw new \moodle_exception('presentationtoolarge', 'icontent');
                 }
             }
@@ -254,7 +271,11 @@ class presentation_importer {
      * @return string HTML.
      */
     private static function render_node(
-        \DOMNode $node, \ZipArchive $zip, array &$images, int &$warnings, \DOMXPath $xpath
+        \DOMNode $node,
+        \ZipArchive $zip,
+        array &$images,
+        int &$warnings,
+        \DOMXPath $xpath
     ): string {
         if ($node instanceof \DOMText) {
             return s($node->nodeValue);
@@ -341,14 +362,20 @@ class presentation_importer {
      * @return array Created count, first page id and unsupported-content count.
      */
     public static function import(
-        \stored_file $file, \stdClass $icontent, \stdClass $cm, \context_module $context, int $submissionid
+        \stored_file $file,
+        \stdClass $icontent,
+        \stdClass $cm,
+        \context_module $context,
+        int $submissionid
     ): array {
         global $DB, $CFG;
         require_once($CFG->dirroot . '/mod/icontent/locallib.php');
         self::require_access($icontent, $cm, $context, $submissionid);
         $extension = strtolower(pathinfo($file->get_filename(), PATHINFO_EXTENSION));
-        if (!in_array($extension, self::EXTENSIONS, true) || $file->get_filesize() === 0 ||
-            $file->get_filesize() > self::MAX_FILE_SIZE) {
+        if (
+            !in_array($extension, self::EXTENSIONS, true) || $file->get_filesize() === 0 ||
+            $file->get_filesize() > self::MAX_FILE_SIZE
+        ) {
             throw new \moodle_exception('presentationinvalid', 'icontent');
         }
         if (!self::is_available()) {
