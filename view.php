@@ -115,13 +115,15 @@ if (!empty($icontent->assignmentmode)) {
 
     if ($requestedsubmissionid > 0) {
         $submission = assignment::get_submission((int)$icontent->id, $requestedsubmissionid);
-        if (!$submission || !assignment::can_view_submission(
-            $submission,
-            $icontent,
-            $cm,
-            $context,
-            (int)$USER->id
-        )) {
+        if (
+            !$submission || !assignment::can_view_submission(
+                $submission,
+                $icontent,
+                $cm,
+                $context,
+                (int)$USER->id
+            )
+        ) {
             throw new required_capability_exception($context, 'mod/icontent:view', 'nopermissions', '');
         }
         $submissionid = (int)$submission->id;
@@ -314,11 +316,13 @@ if (!empty($icontent->assignmentmode)) {
             ]);
             if ($submissionid !== (int)$ownsubmission->id) {
                 echo $OUTPUT->single_button($myseturl, get_string('myassignmentpages', 'icontent'), 'get');
-            } else if ($hasreferencepages = $DB->record_exists('icontent_pages', [
+            } else if (
+                $hasreferencepages = $DB->record_exists('icontent_pages', [
                 'icontentid' => (int)$icontent->id,
                 'submissionid' => 0,
                 'hidden' => 0,
-            ])) {
+                ])
+            ) {
                 echo $OUTPUT->single_button(
                     new moodle_url('/mod/icontent/view.php', ['id' => $cm->id]),
                     get_string('referencepages', 'icontent'),
@@ -451,12 +455,18 @@ if (!empty($icontent->assignmentmode)) {
     echo html_writer::end_div();
 }
 
-if (\mod_icontent\local\presentation_importer::is_available() && (
+if (
+    \mod_icontent\local\presentation_importer::is_available() && (
     (!$submissionid && $allowedit) ||
     ($submission && assignment::can_edit_page(
-        (object)['submissionid' => $submissionid], $icontent, $cm, $context, (int)$USER->id
+        (object)['submissionid' => $submissionid],
+        $icontent,
+        $cm,
+        $context,
+        (int)$USER->id
     ))
-)) {
+    )
+) {
     echo $OUTPUT->single_button(
         new moodle_url('/mod/icontent/import_presentation.php', ['id' => $cm->id, 'submissionid' => $submissionid]),
         get_string('importpresentation', 'icontent'),
